@@ -1,1704 +1,410 @@
-<!DOCTYPE html>
-<html lang="en" class="dark">
+<!doctype html>
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Taalmonument Night Quest — Paarlberg Scavenger Hunt</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Inter fallback for non-Apple devices -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"SF Pro Text"', '"Inter"', 'sans-serif'],
-                    }
-                }
-            }
-        }
-    </script>
-
-    <style>
-        /* ========================================================= */
-        /* APPLE-INSPIRED DESIGN TOKENS (LIGHT & DARK MODE)          */
-        /* ========================================================= */
-        :root {
-            --bg-canvas: #F5F5F7;
-            --bg-glass: rgba(255, 255, 255, 0.78);
-            --bg-glass-strong: rgba(255, 255, 255, 0.92);
-            --bg-surface-subtle: rgba(118, 118, 128, 0.08);
-            --border-hairline: rgba(0, 0, 0, 0.08);
-            --border-accent: rgba(217, 119, 6, 0.35);
-            --text-primary: #1D1D1F;
-            --text-secondary: #6E6E73;
-            --text-tertiary: #86868B;
-            --accent-gold: #D97706;
-            --accent-gold-soft: rgba(217, 119, 6, 0.12);
-            --accent-indigo: #4F46E5;
-            --accent-green: #16A34A;
-            --shadow-card: 0 4px 24px -4px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
-            --shadow-elevated: 0 12px 40px -8px rgba(0, 0, 0, 0.12), 0 2px 6px rgba(0, 0, 0, 0.04);
-            --tooltip-bg: rgba(29, 29, 31, 0.92);
-            --tooltip-text: #F5F5F7;
-        }
-
-        html.dark {
-            --bg-canvas: #050508;
-            --bg-glass: rgba(28, 28, 34, 0.72);
-            --bg-glass-strong: rgba(22, 22, 28, 0.88);
-            --bg-surface-subtle: rgba(255, 255, 255, 0.07);
-            --border-hairline: rgba(255, 255, 255, 0.10);
-            --border-accent: rgba(245, 176, 65, 0.40);
-            --text-primary: #F5F5F7;
-            --text-secondary: #A1A1A6;
-            --text-tertiary: #6E6E73;
-            --accent-gold: #F5B041;
-            --accent-gold-soft: rgba(245, 176, 65, 0.15);
-            --accent-indigo: #818CF8;
-            --accent-green: #34D399;
-            --shadow-card: 0 8px 32px -4px rgba(0, 0, 0, 0.45), 0 1px 0 rgba(255, 255, 255, 0.05) inset;
-            --shadow-elevated: 0 16px 48px -8px rgba(0, 0, 0, 0.65);
-            --tooltip-bg: rgba(44, 44, 52, 0.95);
-            --tooltip-text: #F5F5F7;
-        }
-
-        body {
-            background-color: var(--bg-canvas);
-            color: var(--text-primary);
-            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", sans-serif;
-            -webkit-font-smoothing: antialiased;
-            -moz-osx-font-smoothing: grayscale;
-            -webkit-tap-highlight-color: transparent;
-            transition: background-color 0.45s cubic-bezier(0.22, 1, 0.36, 1), color 0.35s ease;
-        }
-
-        /* Ambient Backgrounds: Day (Sunlit Granite Contours) vs Night (47 Tucanae Starfield) */
-        .ambient-bg {
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            z-index: 0;
-            overflow: hidden;
-            transition: opacity 0.5s ease;
-        }
-
-        .day-ambient {
-            background:
-                radial-gradient(circle at 15% 10%, rgba(251, 191, 36, 0.16) 0%, transparent 45%),
-                radial-gradient(circle at 85% 20%, rgba(217, 119, 6, 0.09) 0%, transparent 40%),
-                radial-gradient(circle at 50% 90%, rgba(99, 102, 241, 0.06) 0%, transparent 50%);
-            opacity: 1;
-        }
-        html.dark .day-ambient { opacity: 0; }
-
-        .night-ambient {
-            background:
-                radial-gradient(circle at 20% 15%, rgba(245, 176, 65, 0.09) 0%, transparent 45%),
-                radial-gradient(circle at 80% 25%, rgba(99, 102, 241, 0.12) 0%, transparent 45%),
-                radial-gradient(circle at 50% 95%, rgba(52, 211, 153, 0.06) 0%, transparent 50%),
-                linear-gradient(180deg, #050508 0%, #0B0D14 55%, #070910 100%);
-            opacity: 0;
-        }
-        html.dark .night-ambient { opacity: 1; }
-
-        /* Twinkling Stars (Visible in Night Mode) */
-        .star {
-            position: absolute;
-            background: #FDEBD0;
-            border-radius: 50%;
-            animation: twinkle var(--dur, 4s) ease-in-out infinite;
-            opacity: var(--op, 0.5);
-        }
-        @keyframes twinkle {
-            0%, 100% { opacity: 0.15; transform: scale(0.85); }
-            50% { opacity: 0.9; transform: scale(1.25); }
-        }
-
-        /* Frosted Apple Glass Surfaces */
-        .apple-glass {
-            background: var(--bg-glass);
-            backdrop-filter: blur(22px) saturate(180%);
-            -webkit-backdrop-filter: blur(22px) saturate(180%);
-            border: 1px solid var(--border-hairline);
-            box-shadow: var(--shadow-card);
-            transition: background-color 0.35s ease, border-color 0.35s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
-        }
-
-        .apple-glass-nav {
-            background: var(--bg-glass-strong);
-            backdrop-filter: blur(24px) saturate(190%);
-            -webkit-backdrop-filter: blur(24px) saturate(190%);
-            border-color: var(--border-hairline);
-        }
-
-        .apple-pill-group {
-            background: var(--bg-surface-subtle);
-            border: 1px solid var(--border-hairline);
-        }
-
-        .apple-input {
-            background: var(--bg-surface-subtle);
-            border: 1px solid var(--border-hairline);
-            color: var(--text-primary);
-            transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
-        }
-        .apple-input:focus {
-            outline: none;
-            border-color: var(--accent-gold);
-            box-shadow: 0 0 0 3px var(--accent-gold-soft);
-        }
-
-        /* ========================================================= */
-        /* EXPLORER BADGE INTERACTIVE TOOLTIPS                       */
-        /* ========================================================= */
-        .badge-tooltip-wrap {
-            position: relative;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .badge-tooltip {
-            position: absolute;
-            bottom: calc(100% + 10px);
-            left: 50%;
-            transform: translateX(-50%) translateY(6px) scale(0.95);
-            width: max-content;
-            max-width: 210px;
-            padding: 8px 12px;
-            border-radius: 14px;
-            background: var(--tooltip-bg);
-            color: var(--tooltip-text);
-            backdrop-filter: blur(18px) saturate(180%);
-            -webkit-backdrop-filter: blur(18px) saturate(180%);
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.32);
-            pointer-events: none;
-            opacity: 0;
-            z-index: 60;
-            text-align: center;
-            transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-
-        .badge-tooltip.pos-bottom {
-            bottom: auto;
-            top: calc(100% + 10px);
-            transform: translateX(-50%) translateY(-6px) scale(0.95);
-        }
-
-        .badge-tooltip.align-right {
-            left: auto;
-            right: 0;
-            transform: translateY(-6px) scale(0.95);
-        }
-
-        .badge-tooltip.align-left {
-            left: 0;
-            transform: translateY(6px) scale(0.95);
-        }
-
-        .badge-tooltip-wrap:hover .badge-tooltip,
-        .badge-tooltip-wrap:focus-within .badge-tooltip,
-        .badge-tooltip-wrap.tooltip-open .badge-tooltip {
-            opacity: 1;
-            transform: translateX(-50%) translateY(0) scale(1);
-        }
-
-        .badge-tooltip-wrap:hover .badge-tooltip.align-right,
-        .badge-tooltip-wrap:focus-within .badge-tooltip.align-right,
-        .badge-tooltip-wrap.tooltip-open .badge-tooltip.align-right,
-        .badge-tooltip-wrap:hover .badge-tooltip.align-left,
-        .badge-tooltip-wrap:focus-within .badge-tooltip.align-left,
-        .badge-tooltip-wrap.tooltip-open .badge-tooltip.align-left {
-            opacity: 1;
-            transform: translateY(0) scale(1);
-        }
-
-        /* ========================================================= */
-        /* DYNAMIC ISLAND FLOATING TOAST                             */
-        /* ========================================================= */
-        #dynamicIslandToast {
-            position: fixed;
-            top: 14px;
-            left: 50%;
-            transform: translateX(-50%) translateY(-90px) scale(0.88);
-            z-index: 80;
-            background: #141418;
-            color: #F5F5F7;
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
-            border-radius: 9999px;
-            padding: 10px 18px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            opacity: 0;
-            pointer-events: none;
-            transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
-            max-width: calc(100vw - 32px);
-        }
-
-        #dynamicIslandToast.show {
-            transform: translateX(-50%) translateY(0) scale(1);
-            opacity: 1;
-        }
-
-        /* Animations & Utilities */
-        @keyframes fadeUp {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .animate-fade-up { animation: fadeUp 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-
-        .burst-particle {
-            position: fixed;
-            pointer-events: none;
-            z-index: 100;
-            border-radius: 50%;
-            animation: burstOut 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
-        @keyframes burstOut {
-            0% { transform: translate(0, 0) scale(1); opacity: 1; }
-            100% { transform: translate(var(--tx), var(--ty)) scale(0.1); opacity: 0; }
-        }
-
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dutch Cape — Under construction</title>
+<meta name="description" content="Dutch Cape is under construction. Something new is taking shape in the south. Write to hello@dutchcape.co.za.">
+<meta name="theme-color" content="#F6F1E7">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://dutchcape.co.za/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dutch Cape">
+<meta property="og:locale" content="en_ZA">
+<meta property="og:url" content="https://dutchcape.co.za/">
+<meta property="og:title" content="Dutch Cape — Under construction">
+<meta property="og:description" content="Something new is taking shape in the south. Dutch Cape is under construction.">
+<meta property="og:image" content="https://dutchcape.co.za/apple-touch-icon.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Dutch Cape — Under construction">
+<meta name="twitter:description" content="Something new is taking shape in the south. Dutch Cape is under construction.">
+<meta name="twitter:image" content="https://dutchcape.co.za/apple-touch-icon.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Outfit:wght@400;500;600&display=swap">
+<style>
+:root{
+  --cream:#F6F1E7;
+  --cream-2:#EFE6D6;
+  --green:#2F4A39;
+  --green-d:#22372A;
+  --terra:#C86D4E;
+  --terra-d:#984733;
+  --ink:#22302A;
+  --muted:#4A5850;
+  --rule:#D9CFBC;
+  --white:#FFFDF8;
+  --serif:"Fraunces",ui-serif,Georgia,Cambria,"Times New Roman",serif;
+  --sans:"Outfit",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+html{background:var(--cream)}
+body{
+  min-height:100dvh;
+  display:flex;
+  flex-direction:column;
+  font-family:var(--sans);
+  font-size:1.0625rem;
+  line-height:1.55;
+  color:var(--ink);
+  background:
+    radial-gradient(1200px 700px at 50% -10%, rgba(255,253,248,.9), transparent 55%),
+    radial-gradient(900px 520px at 100% 100%, rgba(200,109,78,.08), transparent 50%),
+    radial-gradient(800px 480px at 0% 80%, rgba(47,74,57,.07), transparent 48%),
+    var(--cream);
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:0;
+  opacity:.18;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+  mix-blend-mode:multiply;
+}
+.skip{
+  position:absolute;left:-999px;top:10px;z-index:20;
+  background:var(--green);color:#fff;padding:10px 14px;border-radius:10px;text-decoration:none;
+}
+.skip:focus{left:10px}
+:focus-visible{outline:3px solid var(--terra);outline-offset:3px;border-radius:8px}
+.shell{
+  position:relative;z-index:1;
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  width:min(920px,100%);
+  margin:0 auto;
+  padding:22px 22px 28px;
+}
+header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  min-height:52px;
+}
+.brand{
+  display:flex;align-items:center;gap:10px;
+  color:var(--green);text-decoration:none;
+  min-height:44px;
+}
+.brand svg{width:36px;height:36px;flex:none}
+.word{
+  font-family:var(--serif);
+  font-weight:600;
+  font-size:.95rem;
+  letter-spacing:.18em;
+}
+.langs{
+  display:flex;align-items:center;gap:2px;
+  padding:3px;
+  border:1px solid var(--rule);
+  border-radius:999px;
+  background:rgba(255,253,248,.72);
+}
+.langs button{
+  appearance:none;border:0;background:transparent;
+  min-width:44px;min-height:44px;
+  padding:0 10px;
+  border-radius:999px;
+  font:inherit;font-size:.78rem;font-weight:600;
+  letter-spacing:.08em;
+  color:var(--muted);
+  cursor:pointer;
+}
+.langs button[aria-pressed="true"]{
+  background:var(--green);
+  color:var(--cream);
+}
+.langs button:hover{color:var(--green)}
+.langs button[aria-pressed="true"]:hover{color:var(--cream)}
+main{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:36px 0 28px;
+}
+.mark{
+  width:min(168px,42vw);
+  height:auto;
+  color:var(--green);
+  margin:0 0 28px;
+}
+.mark .draw{
+  fill:none;
+  stroke:currentColor;
+  stroke-width:2.15;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.mark .dot{fill:var(--terra)}
+.kicker{
+  margin:0 0 14px;
+  font-family:var(--serif);
+  font-style:italic;
+  font-weight:500;
+  font-size:1.05rem;
+  color:var(--terra-d);
+  letter-spacing:.02em;
+}
+h1{
+  margin:0 0 16px;
+  max-width:14ch;
+  font-family:var(--serif);
+  font-weight:600;
+  font-size:clamp(2.15rem,7.2vw,4.15rem);
+  line-height:1.08;
+  letter-spacing:-.02em;
+  color:var(--green);
+}
+.line{
+  margin:0 0 28px;
+  max-width:28em;
+  color:var(--muted);
+  font-size:clamp(1.02rem,2.4vw,1.18rem);
+}
+.status{
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  margin:0 0 28px;
+  padding:8px 14px 8px 12px;
+  border:1px solid var(--rule);
+  border-radius:999px;
+  background:rgba(255,253,248,.7);
+  color:var(--green-d);
+  font-size:.86rem;
+  font-weight:600;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+}
+.pulse{
+  width:8px;height:8px;border-radius:50%;
+  background:var(--terra);
+  box-shadow:0 0 0 0 rgba(200,109,78,.45);
+}
+.contact{
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+}
+.contact span{
+  font-size:.78rem;
+  font-weight:600;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--terra-d);
+}
+.contact a{
+  color:var(--green);
+  font-family:var(--serif);
+  font-size:clamp(1.15rem,3vw,1.45rem);
+  font-weight:500;
+  text-decoration:none;
+  border-bottom:1px solid rgba(47,74,57,.28);
+  padding-bottom:2px;
+}
+.contact a:hover{color:var(--terra-d);border-bottom-color:var(--terra)}
+footer{
+  display:flex;
+  justify-content:center;
+  color:var(--muted);
+  font-size:.82rem;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+}
+.ridge{
+  position:fixed;
+  left:0;right:0;bottom:0;
+  height:min(22vh,180px);
+  z-index:0;
+  pointer-events:none;
+  color:rgba(47,74,57,.13);
+}
+.ridge svg{width:100%;height:100%;display:block}
+@media (max-width:520px){
+  .shell{padding:16px 16px 22px}
+  header{align-items:flex-start}
+  .word{letter-spacing:.12em;font-size:.86rem}
+  .langs button{min-width:40px;min-height:40px;padding:0 8px;font-size:.72rem}
+  main{padding-top:28px}
+  .mark{margin-bottom:22px}
+}
+@media (prefers-reduced-motion:no-preference){
+  .reveal{animation:rise .9s cubic-bezier(.22,1,.36,1) both}
+  .reveal-2{animation-delay:.08s}
+  .reveal-3{animation-delay:.16s}
+  .reveal-4{animation-delay:.24s}
+  .reveal-5{animation-delay:.32s}
+  .mark .draw{
+    stroke-dasharray:420;
+    stroke-dashoffset:420;
+    animation:draw 1.6s ease .15s forwards;
+  }
+  .pulse{animation:breathe 2.4s ease-in-out infinite}
+  .ridge{animation:drift 18s ease-in-out infinite alternate}
+}
+@keyframes rise{
+  from{opacity:0;transform:translateY(12px)}
+  to{opacity:1;transform:none}
+}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes breathe{
+  0%,100%{box-shadow:0 0 0 0 rgba(200,109,78,.4)}
+  50%{box-shadow:0 0 0 7px rgba(200,109,78,0)}
+}
+@keyframes drift{
+  from{transform:translate3d(0,0,0)}
+  to{transform:translate3d(-1.4%,0,0)}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .mark .draw{stroke-dasharray:none;stroke-dashoffset:0}
+}
+</style>
 </head>
-<body class="min-h-screen pb-28 selection:bg-amber-500/25">
-
-    <!-- ========================================================= -->
-    <!-- AMBIENT BACKGROUNDS (DAY CONTOURS & NIGHT STARFIELD)      -->
-    <!-- ========================================================= -->
-    <!-- Day Mode: Warm Sunlight + Subtle Paarl Mountain Topographic Contours -->
-    <div class="ambient-bg day-ambient" aria-hidden="true">
-        <svg class="w-full h-full opacity-[0.07]" viewBox="0 0 1200 900" preserveAspectRatio="xMidYMid slice" fill="none">
-            <path d="M-100 680 C 200 540, 420 720, 720 560 C 960 430, 1100 540, 1300 420" stroke="#78350F" stroke-width="1.5"/>
-            <path d="M-100 730 C 220 590, 450 770, 750 610 C 990 480, 1120 590, 1320 470" stroke="#78350F" stroke-width="1.2"/>
-            <path d="M-100 780 C 240 640, 480 820, 780 660 C 1020 530, 1140 640, 1340 520" stroke="#78350F" stroke-width="1"/>
-            <path d="M-80 260 C 180 180, 380 310, 680 170 C 920 60, 1080 180, 1280 90" stroke="#B45309" stroke-width="1"/>
-            <path d="M-80 310 C 200 230, 410 360, 710 220 C 950 110, 1100 230, 1300 140" stroke="#B45309" stroke-width="0.9"/>
-        </svg>
+<body>
+<a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+<div class="ridge" aria-hidden="true">
+  <svg viewBox="0 0 1440 180" preserveAspectRatio="none">
+    <path fill="currentColor" d="M0 118c90-28 150-62 250-58 86 3 132 46 214 42 92-5 128-62 230-70 96-8 148 38 236 46 92 8 150-34 250-28 90 5 160 38 260 30v100H0z"/>
+  </svg>
+</div>
+<div class="shell">
+  <header>
+    <a class="brand" href="/" aria-label="Dutch Cape">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 55h52"/>
+          <path d="M10 55V37h11c0-3-2-5-2-8 3 0 4-2 4-4.5 0-3 3-4.5 3-7.5h12c0 3 3 4.5 3 7.5 0 2.5 1 4.5 4 4.5 0 3-2 5-2 8h11v18"/>
+          <path d="M28 55v-9a4 4 0 0 1 8 0v9"/>
+          <circle cx="32" cy="27" r="2.4"/>
+        </g>
+        <circle cx="32" cy="15.6" r="2.1" fill="#C86D4E"/>
+      </svg>
+      <span class="word">DUTCH CAPE</span>
+    </a>
+    <div class="langs" role="group" aria-label="Language" data-i18n-aria="lang_label">
+      <button type="button" data-lang="en" aria-pressed="true" lang="en">EN</button>
+      <button type="button" data-lang="af" aria-pressed="false" lang="af">AF</button>
+      <button type="button" data-lang="xh" aria-pressed="false" lang="xh">XH</button>
+      <button type="button" data-lang="zu" aria-pressed="false" lang="zu">ZU</button>
     </div>
-
-    <!-- Night Mode: 47 Tucanae Starfield -->
-    <div id="starLayer" class="ambient-bg night-ambient" aria-hidden="true"></div>
-
-    <!-- ========================================================= -->
-    <!-- DYNAMIC ISLAND FLOATING TOAST                             -->
-    <!-- ========================================================= -->
-    <div id="dynamicIslandToast" role="status" aria-live="polite">
-        <span id="toastIcon" class="text-base leading-none">✦</span>
-        <span id="toastText" class="text-xs font-semibold tracking-tight truncate">Quest Unlocked!</span>
-    </div>
-
-    <!-- ========================================================= -->
-    <!-- STICKY FROSTED-GLASS HEADER                               -->
-    <!-- ========================================================= -->
-    <header class="sticky top-0 z-40 apple-glass-nav border-b">
-        <div class="max-w-2xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
-            <!-- Brand -->
-            <div class="flex items-center gap-2.5 min-w-0">
-                <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 text-white flex items-center justify-center font-semibold text-base shadow-md shadow-amber-500/25 flex-shrink-0">
-                    ✦
-                </div>
-                <div class="leading-tight truncate">
-                    <h1 id="headerTitle" class="font-semibold tracking-tight text-sm sm:text-base truncate" style="color: var(--text-primary);">Taalmonument Night Quest</h1>
-                    <p id="headerSub" class="text-[11px] font-medium truncate" style="color: var(--text-secondary);">Paarlberg • 12 Dec 2026</p>
-                </div>
-            </div>
-
-            <!-- Right Controls: Theme Toggle + EN|AFR + User Badge -->
-            <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
-                <!-- Day / Night Toggle Pill -->
-                <button id="btnThemeToggle" onclick="toggleTheme()" class="apple-pill-group w-9 h-8 rounded-full flex items-center justify-center text-sm transition-transform active:scale-90" aria-label="Toggle Day and Night Mode" title="Day / Night Mode">
-                    <span id="themeIcon">☀️</span>
-                </button>
-
-                <!-- EN | AFR Segmented Pill -->
-                <div class="apple-pill-group inline-flex items-center rounded-full p-0.5" role="group" aria-label="Language Switcher">
-                    <button id="btnLangEn" onclick="setLanguage('en')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold tracking-tight transition-all">
-                        EN
-                    </button>
-                    <button id="btnLangAf" onclick="setLanguage('af')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold tracking-tight transition-all">
-                        AFR
-                    </button>
-                </div>
-
-                <!-- User Badge Pill with Tooltip (Visible when logged in) -->
-                <div id="userHeaderBadge" class="hidden items-center gap-1.5 apple-pill-group rounded-full pl-2 pr-2.5 py-1">
-                    <div class="badge-tooltip-wrap" tabindex="0">
-                        <span id="headerAvatar" class="text-sm leading-none cursor-pointer">🔭</span>
-                        <div id="headerBadgeTooltip" class="badge-tooltip pos-bottom align-right">
-                            <p class="text-[11px] font-bold text-amber-400 mb-0.5"></p>
-                            <p class="text-[10px] leading-snug opacity-90"></p>
-                        </div>
-                    </div>
-                    <span id="headerName" class="text-xs font-semibold max-w-[68px] truncate" style="color: var(--text-primary);">Explorer</span>
-                    <button onclick="openProfileModal()" class="opacity-60 hover:opacity-100 transition-opacity ml-0.5" title="Profile & Sign Out" aria-label="Profile">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
-                    </button>
-                </div>
-            </div>
-        </div>
-    </header>
-
-    <!-- ========================================================= -->
-    <!-- MAIN APP CONTAINER                                        -->
-    <!-- ========================================================= -->
-    <main class="relative z-10 max-w-2xl mx-auto px-4 pt-6">
-
-        <!-- ===================================================== -->
-        <!-- LOGIN / ONBOARDING GATE                               -->
-        <!-- ===================================================== -->
-        <section id="loginGate" class="hidden py-4 animate-fade-up">
-            <div class="apple-glass rounded-[28px] p-6 sm:p-8 text-center">
-                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold tracking-tight mb-4" style="background: var(--accent-gold-soft); color: var(--accent-gold);">
-                    <span>✨</span>
-                    <span data-i18n="gateBadge">47 Tucanae Stargazing Picnic • Tonight</span>
-                </div>
-
-                <h2 data-i18n="gateTitle" class="text-2xl sm:text-3xl font-bold tracking-tight mb-2" style="color: var(--text-primary);">
-                    Join the Night Quest
-                </h2>
-                <p data-i18n="gateSubtitle" class="text-sm leading-relaxed mb-6 max-w-md mx-auto" style="color: var(--text-secondary);">
-                    Explore the Afrikaanse Taalmonument tonight. Tick off 12 real-world landmarks to unlock hidden stories, save field notes, and compete on the live group leaderboard.
-                </p>
-
-                <!-- 8 Explorer Badges Picker with Interactive Tooltips -->
-                <div class="mb-6">
-                    <label data-i18n="pickAvatarLabel" class="block text-[11px] font-semibold uppercase tracking-wider mb-3" style="color: var(--text-tertiary);">
-                        Choose Your Explorer Badge
-                    </label>
-                    <div id="avatarPicker" class="grid grid-cols-4 gap-2.5 max-w-xs mx-auto mb-3">
-                        <!-- Rendered by JS with frosted tooltips -->
-                    </div>
-                    <!-- Active Badge Preview Label (Ideal for Mobile Tap Feedback) -->
-                    <div id="activeBadgePreview" class="inline-flex flex-col items-center px-4 py-2 rounded-2xl text-xs transition-all" style="background: var(--bg-surface-subtle); border: 1px solid var(--border-hairline);">
-                        <span id="previewBadgeTitle" class="font-semibold" style="color: var(--accent-gold);">🔭 Stargazer</span>
-                        <span id="previewBadgeDesc" class="text-[11px] mt-0.5" style="color: var(--text-secondary);">Chasing 47 Tucanae and southern-sky wonders.</span>
-                    </div>
-                </div>
-
-                <!-- Explorer Name Input -->
-                <div class="mb-5 text-left max-w-sm mx-auto">
-                    <label for="explorerNameInput" data-i18n="nameInputLabel" class="block text-[11px] font-semibold uppercase tracking-wider mb-1.5 ml-1" style="color: var(--text-tertiary);">
-                        Your Explorer Name
-                    </label>
-                    <input
-                        id="explorerNameInput"
-                        type="text"
-                        maxlength="24"
-                        placeholder="e.g. Pieter, Mia, Stargazer..."
-                        class="apple-input w-full px-4 py-3.5 rounded-2xl text-base"
-                    />
-                </div>
-
-                <!-- Inline Status/Error Message -->
-                <div id="loginErrorMsg" class="hidden max-w-sm mx-auto mb-4 p-3 rounded-2xl bg-rose-500/10 border border-rose-500/25 text-rose-500 dark:text-rose-300 text-xs font-medium"></div>
-
-                <!-- Primary Join Button -->
-                <div class="max-w-sm mx-auto space-y-2.5">
-                    <button id="btnJoinQuest" onclick="joinNightQuest()" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 text-white font-semibold text-base shadow-lg shadow-amber-500/25 hover:brightness-105 active:scale-[0.98] transition-all">
-                        <span data-i18n="btnStartQuest">Start the Night Quest →</span>
-                    </button>
-
-                    <!-- Optional Google Sign-In Button -->
-                    <button id="btnGoogleSignIn" onclick="signInWithGoogle()" class="apple-input w-full py-3 px-5 rounded-2xl font-medium text-sm hover:opacity-90 active:scale-[0.98] transition-all flex items-center justify-center gap-2">
-                        <svg class="w-4 h-4" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 5.04c1.94 0 3.51.68 4.75 1.81l3.51-3.51C18.13 1.29 15.32 0 12 0 7.31 0 3.25 2.69 1.28 6.6l4.08 3.17C6.33 6.84 8.94 5.04 12 5.04z"/><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58l3.87 3c2.26-2.09 3.55-5.17 3.55-8.82z"/><path fill="#FBBC05" d="M5.36 14.23c-.24-.72-.38-1.49-.38-2.23s.14-1.51.38-2.23L1.28 6.6C.47 8.24 0 10.06 0 12s.47 3.76 1.28 5.4l4.08-3.17z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.87-3c-1.08.72-2.45 1.16-4.06 1.16-3.06 0-5.67-1.8-6.64-4.42l-4.08 3.17C3.25 21.31 7.31 24 12 24z"/></svg>
-                        <span data-i18n="btnGoogle">Continue with Google</span>
-                    </button>
-                </div>
-            </div>
-        </section>
-
-        <!-- ===================================================== -->
-        <!-- AUTHENTICATED GAMEPLAY VIEWS                          -->
-        <!-- ===================================================== -->
-        <div id="gameContainer" class="hidden">
-
-            <!-- ================================================= -->
-            <!-- TAB 1: QUESTS / SOEKLYS                           -->
-            <!-- ================================================= -->
-            <section id="tabQuests" class="space-y-5">
-
-                <!-- Apple-Style Hero Dashboard with Circular SVG Progress Ring -->
-                <div class="apple-glass rounded-[28px] p-5 sm:p-6">
-                    <div class="flex items-center justify-between gap-4">
-                        <div class="min-w-0 flex-1">
-                            <span data-i18n="hudRankLabel" class="text-[11px] font-semibold uppercase tracking-wider" style="color: var(--text-tertiary);">Explorer Rank</span>
-                            <h2 id="hudRankName" class="text-xl sm:text-2xl font-bold tracking-tight mt-0.5 truncate" style="color: var(--text-primary);">Mountain Visitor</h2>
-                            <div class="flex items-center gap-2 mt-2 flex-wrap">
-                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold" style="background: var(--accent-gold-soft); color: var(--accent-gold);">
-                                    <span id="hudXp">0</span> XP
-                                </span>
-                                <span id="hudNextRankHint" class="text-xs font-medium" style="color: var(--text-secondary);">200 XP to next rank</span>
-                            </div>
-                        </div>
-
-                        <!-- Circular SVG Progress Ring -->
-                        <div class="relative w-20 h-20 flex-shrink-0 flex items-center justify-center">
-                            <svg class="w-20 h-20 -rotate-90" viewBox="0 0 80 80">
-                                <circle cx="40" cy="40" r="33" fill="none" stroke="currentColor" stroke-width="6" class="opacity-10" />
-                                <circle
-                                    id="hudProgressRing"
-                                    cx="40" cy="40" r="33"
-                                    fill="none"
-                                    stroke="url(#ringGradient)"
-                                    stroke-width="6"
-                                    stroke-linecap="round"
-                                    stroke-dasharray="207.35"
-                                    stroke-dashoffset="207.35"
-                                    style="transition: stroke-dashoffset 0.6s cubic-bezier(0.22, 1, 0.36, 1);"
-                                />
-                                <defs>
-                                    <linearGradient id="ringGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                                        <stop offset="0%" stop-color="#F59E0B" />
-                                        <stop offset="100%" stop-color="#818CF8" />
-                                    </linearGradient>
-                                </defs>
-                            </svg>
-                            <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
-                                <span id="hudRingCount" class="text-base font-bold tracking-tight leading-none" style="color: var(--text-primary);">0/12</span>
-                                <span data-i18n="hudRingSub" class="text-[9px] font-semibold uppercase tracking-wider mt-0.5" style="color: var(--text-tertiary);">Found</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Category Filter Pills -->
-                <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="filterPills">
-                    <!-- Rendered by JS -->
-                </div>
-
-                <!-- Quest Cards List -->
-                <div id="questList" class="space-y-4">
-                    <!-- Rendered by JS -->
-                </div>
-            </section>
-
-            <!-- ================================================= -->
-            <!-- TAB 2: LIVE GROUP LEADERBOARD / TELBORD           -->
-            <!-- ================================================= -->
-            <section id="tabLeaderboard" class="hidden space-y-5 animate-fade-up">
-                <div class="apple-glass rounded-[28px] p-5 sm:p-6">
-                    <div class="flex items-center justify-between gap-3 mb-2">
-                        <div>
-                            <span data-i18n="lbEyebrow" class="text-[11px] font-semibold uppercase tracking-wider" style="color: var(--accent-gold);">Live Group Scoreboard</span>
-                            <h2 data-i18n="lbTitle" class="text-2xl font-bold tracking-tight mt-0.5" style="color: var(--text-primary);">Tonight's Explorers</h2>
-                        </div>
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold" style="background: rgba(52, 211, 153, 0.14); color: var(--accent-green);">
-                            <span class="w-2 h-2 rounded-full bg-current animate-pulse"></span>
-                            <span data-i18n="lbLive">Live</span>
-                        </span>
-                    </div>
-                    <p data-i18n="lbSubtitle" class="text-xs sm:text-sm mb-5" style="color: var(--text-secondary);">
-                        Everyone logged in tonight appears here in real time. Hover or tap any badge to see its meaning!
-                    </p>
-
-                    <div id="leaderboardList" class="space-y-3">
-                        <!-- Rendered by JS -->
-                    </div>
-                </div>
-            </section>
-
-            <!-- ================================================= -->
-            <!-- TAB 3: TONIGHT'S INFO / VANAAND                   -->
-            <!-- ================================================= -->
-            <section id="tabInfo" class="hidden space-y-5 animate-fade-up">
-
-                <!-- 12 Dec 2026 Stargazing Picnic Schedule -->
-                <div class="apple-glass rounded-[28px] p-5 sm:p-6">
-                    <span data-i18n="infoEyebrow" class="text-[11px] font-semibold uppercase tracking-wider" style="color: var(--accent-gold);">Saturday, 12 December 2026</span>
-                    <h2 data-i18n="infoTitle" class="text-2xl font-bold tracking-tight mt-1 mb-4" style="color: var(--text-primary);">47 Tucanae Stargazing Picnic</h2>
-
-                    <div class="space-y-3 mb-5">
-                        <div class="flex items-start gap-3 p-3.5 rounded-2xl" style="background: var(--bg-surface-subtle); border: 1px solid var(--border-hairline);">
-                            <span class="text-lg">🚪</span>
-                            <div>
-                                <p class="text-sm font-semibold" style="color: var(--text-primary);" data-i18n="sched1Time">17:00 — Gates Open</p>
-                                <p class="text-xs mt-0.5" style="color: var(--text-secondary);" data-i18n="sched1Desc">Arrive early to grab a prime spot on the fynbos picnic lawn and catch the sunset views.</p>
-                            </div>
-                        </div>
-                        <div class="flex items-start gap-3 p-3.5 rounded-2xl" style="background: var(--bg-surface-subtle); border: 1px solid var(--border-hairline);">
-                            <span class="text-lg">🧭</span>
-                            <div>
-                                <p class="text-sm font-semibold" style="color: var(--text-primary);" data-i18n="sched2Time">18:30 — Optional Guided Tour</p>
-                                <p class="text-xs mt-0.5" style="color: var(--text-secondary);" data-i18n="sched2Desc">Learn the architectural symbolism firsthand before twilight deepens.</p>
-                            </div>
-                        </div>
-                        <div class="flex items-start gap-3 p-3.5 rounded-2xl" style="background: var(--bg-surface-subtle); border: 1px solid var(--border-hairline);">
-                            <span class="text-lg">🔭</span>
-                            <div>
-                                <p class="text-sm font-semibold" style="color: var(--text-primary);" data-i18n="sched3Time">Sunset – 22:00 — Telescopes with OOG</p>
-                                <p class="text-xs mt-0.5" style="color: var(--text-secondary);" data-i18n="sched3Desc">Orion Observasie Groep astronomers guide you to 47 Tucanae and southern-sky wonders.</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Evening Reminders -->
-                    <div class="p-4 rounded-2xl space-y-2" style="background: var(--accent-gold-soft); border: 1px solid var(--border-accent);">
-                        <h3 class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--accent-gold);" data-i18n="rulesTitle">Evening Reminders</h3>
-                        <ul class="text-xs sm:text-sm space-y-1.5 list-disc list-inside" style="color: var(--text-primary);">
-                            <li data-i18n="rule1">No glass bottles or open flames/braais on the mountain reserve.</li>
-                            <li data-i18n="rule2">Bring a warm jacket or blanket—Paarl Mountain gets breezy after dark.</li>
-                            <li data-i18n="rule3">Bring a small torch (or use a red-light filter near the telescopes!).</li>
-                            <li data-i18n="rule4">Proceeds support the Let's Read! / Laat Ons Lees! children's literacy project.</li>
-                        </ul>
-                    </div>
-                </div>
-
-                <!-- Quick Monument Symbolism Cheat Sheet -->
-                <div class="apple-glass rounded-[28px] p-5 sm:p-6">
-                    <h3 data-i18n="cheatTitle" class="text-xl font-bold tracking-tight mb-3.5" style="color: var(--text-primary);">Quick Symbolism Cheat Sheet</h3>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
-                        <div class="p-3.5 rounded-2xl" style="background: var(--bg-surface-subtle); border: 1px solid var(--border-hairline);">
-                            <strong class="block mb-0.5" style="color: var(--accent-gold);" data-i18n="cs1Title">Left (3 Shrinking Pillars)</strong>
-                            <span style="color: var(--text-secondary);" data-i18n="cs1Desc">Western European roots fading as Afrikaans grew independent.</span>
-                        </div>
-                        <div class="p-3.5 rounded-2xl" style="background: var(--bg-surface-subtle); border: 1px solid var(--border-hairline);">
-                            <strong class="block mb-0.5" style="color: var(--accent-gold);" data-i18n="cs2Title">Right (3 Growing Mounds)</strong>
-                            <span style="color: var(--text-secondary);" data-i18n="cs2Desc">Indigenous African languages & cultures (Khoi, Nguni, Sotho).</span>
-                        </div>
-                        <div class="p-3.5 rounded-2xl" style="background: var(--bg-surface-subtle); border: 1px solid var(--border-hairline);">
-                            <strong class="block mb-0.5" style="color: var(--accent-gold);" data-i18n="cs3Title">Stairway Wall</strong>
-                            <span style="color: var(--text-secondary);" data-i18n="cs3Desc">Malay & Eastern heritage woven into the language.</span>
-                        </div>
-                        <div class="p-3.5 rounded-2xl" style="background: var(--bg-surface-subtle); border: 1px solid var(--border-hairline);">
-                            <strong class="block mb-0.5" style="color: var(--accent-gold);" data-i18n="cs4Title">57m Hollow Spire + Fountain</strong>
-                            <span style="color: var(--text-secondary);" data-i18n="cs4Desc">A living, fast-rising language open to endless growth.</span>
-                        </div>
-                    </div>
-                </div>
-            </section>
-        </div>
-    </main>
-
-    <!-- ========================================================= -->
-    <!-- FLOATING APPLE-STYLE BOTTOM NAVIGATION BAR                -->
-    <!-- ========================================================= -->
-    <nav id="bottomNav" class="hidden fixed bottom-4 inset-x-4 z-40">
-        <div class="max-w-md mx-auto apple-glass-nav border rounded-full h-16 grid grid-cols-3 shadow-2xl px-2">
-            <button onclick="switchTab('quests')" id="navBtnQuests" class="flex flex-col items-center justify-center gap-0.5 rounded-full transition-colors">
-                <span class="text-lg leading-none">🗺️</span>
-                <span data-i18n="tabQuestsLabel" class="text-[11px] font-semibold">Quests</span>
-            </button>
-            <button onclick="switchTab('leaderboard')" id="navBtnLeaderboard" class="flex flex-col items-center justify-center gap-0.5 rounded-full transition-colors">
-                <span class="text-lg leading-none">🏆</span>
-                <span data-i18n="tabLbLabel" class="text-[11px] font-semibold">Leaderboard</span>
-            </button>
-            <button onclick="switchTab('info')" id="navBtnInfo" class="flex flex-col items-center justify-center gap-0.5 rounded-full transition-colors">
-                <span class="text-lg leading-none">✨</span>
-                <span data-i18n="tabInfoLabel" class="text-[11px] font-semibold">Tonight</span>
-            </button>
-        </div>
-    </nav>
-
-    <!-- ========================================================= -->
-    <!-- PROFILE / SIGN OUT MODAL                                  -->
-    <!-- ========================================================= -->
-    <div id="profileModal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-md flex items-center justify-center p-4">
-        <div class="apple-glass rounded-[28px] p-6 max-w-sm w-full animate-fade-up">
-            <div class="flex items-center justify-between mb-4">
-                <h3 data-i18n="modalProfileTitle" class="text-lg font-bold tracking-tight" style="color: var(--text-primary);">Explorer Profile</h3>
-                <button onclick="closeProfileModal()" class="w-8 h-8 rounded-full flex items-center justify-center text-lg opacity-60 hover:opacity-100" style="background: var(--bg-surface-subtle);">&times;</button>
-            </div>
-            <div class="flex items-center gap-3.5 p-4 rounded-2xl mb-4" style="background: var(--bg-surface-subtle); border: 1px solid var(--border-hairline);">
-                <span id="modalAvatar" class="text-3xl leading-none">🔭</span>
-                <div class="min-w-0">
-                    <p id="modalName" class="font-bold truncate" style="color: var(--text-primary);">Explorer</p>
-                    <p id="modalBadgeLabel" class="text-xs font-medium" style="color: var(--accent-gold);">Stargazer</p>
-                    <p id="modalRank" class="text-[11px]" style="color: var(--text-secondary);">Mountain Visitor</p>
-                </div>
-            </div>
-            <div class="mb-5 text-[11px] p-2.5 rounded-xl break-all" style="background: var(--bg-surface-subtle); color: var(--text-secondary);">
-                <span class="font-semibold" style="color: var(--text-primary);">ID:</span> <span id="modalUserId">...</span>
-            </div>
-            <div class="flex gap-2.5">
-                <button onclick="closeProfileModal()" data-i18n="btnClose" class="flex-1 py-2.5 rounded-2xl text-sm font-semibold apple-input">Close</button>
-                <button onclick="handleSignOut()" data-i18n="btnSignOut" class="flex-1 py-2.5 rounded-2xl bg-rose-500/15 border border-rose-500/30 text-rose-500 dark:text-rose-300 text-sm font-semibold hover:bg-rose-500/25">Sign Out</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- ========================================================= -->
-    <!-- FIREBASE + APPLE-INSPIRED GAME ENGINE                     -->
-    <!-- ========================================================= -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import {
-            getAuth,
-            signInAnonymously,
-            signInWithCustomToken,
-            GoogleAuthProvider,
-            signInWithPopup,
-            onAuthStateChanged,
-            signOut
-        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import {
-            getFirestore,
-            doc,
-            setDoc,
-            onSnapshot,
-            collection
-        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-        // ---------------------------------------------------------
-        // 1. FIREBASE INITIALIZATION
-        // ---------------------------------------------------------
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'taalmonument-night-quest';
-        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
-
-        let app, auth, db;
-        let currentUser = null;
-        let unsubUserProgress = null;
-        let unsubLeaderboard = null;
-        let toastTimer = null;
-
-        if (firebaseConfig) {
-            app = initializeApp(firebaseConfig);
-            auth = getAuth(app);
-            db = getFirestore(app);
-        }
-
-        // ---------------------------------------------------------
-        // 2. 8 EXPLORER BADGES WITH BILINGUAL TOOLTIPS
-        // ---------------------------------------------------------
-        const BADGES = [
-            {
-                emoji: '🔭',
-                en: { title: 'Stargazer', desc: 'Chasing 47 Tucanae and southern-sky wonders.' },
-                af: { title: 'Sterrekyker', desc: 'Op soek na 47 Tucanae en suidelike sterrewonders.' }
-            },
-            {
-                emoji: '⛰️',
-                en: { title: 'Granite Explorer', desc: 'Trailblazer of Paarl Mountain’s ancient boulders.' },
-                af: { title: 'Granietverkenner', desc: 'Baanbreker tussen Paarlberg se antieke granietrotse.' }
-            },
-            {
-                emoji: '📖',
-                en: { title: 'Story Seeker', desc: 'Uncovering hidden tales carved into the monument.' },
-                af: { title: 'Storievinder', desc: 'Ontdek verborge verhale in die monument.' }
-            },
-            {
-                emoji: '🦉',
-                en: { title: 'Night Owl', desc: 'Thrives under the floodlights after sunset.' },
-                af: { title: 'Naguil', desc: 'Floreer onder die spreiligte ná sonsondergang.' }
-            },
-            {
-                emoji: '✍️',
-                en: { title: 'Wordsmith', desc: 'Lover of poetry, language roots, and inscriptions.' },
-                af: { title: 'Woordkunstenaar', desc: 'Liefhebber van poësie, taalwortels en inskripsies.' }
-            },
-            {
-                emoji: '🏛️',
-                en: { title: "Architect's Eye", desc: 'Spotting Jan van Wijk’s bold modernist symbolism.' },
-                af: { title: 'Argiteksoog', desc: 'Sien Jan van Wijk se dapper modernistiese simboliek raak.' }
-            },
-            {
-                emoji: '🔊',
-                en: { title: 'Echo Hunter', desc: 'Testing acoustics inside the hollow 57m spire.' },
-                af: { title: 'Eggojagter', desc: 'Toets die akoestiek binne die hol 57m-hoofsuil.' }
-            },
-            {
-                emoji: '🧺',
-                en: { title: 'Picnic Pro', desc: 'Here for the Winelands sunset and fynbos lawn.' },
-                af: { title: 'Piekniekpro', desc: 'Hier vir die Wynlande-sonsondergang en fynbosgrasperk.' }
-            }
-        ];
-
-        function getBadgeMeta(emoji) {
-            return BADGES.find(b => b.emoji === emoji) || BADGES[0];
-        }
-
-        // ---------------------------------------------------------
-        // 3. BILINGUAL UI DICTIONARY (EN & AFR)
-        // ---------------------------------------------------------
-        const UI = {
-            en: {
-                headerTitle: 'Taalmonument Night Quest',
-                headerSub: 'Paarlberg • 12 Dec 2026',
-                gateBadge: '47 Tucanae Stargazing Picnic • Tonight',
-                gateTitle: 'Join the Night Quest',
-                gateSubtitle: 'Explore the Afrikaanse Taalmonument tonight. Tick off 12 real-world landmarks to unlock hidden stories, save field notes, and compete on the live group leaderboard.',
-                pickAvatarLabel: 'Choose Your Explorer Badge',
-                nameInputLabel: 'Your Explorer Name',
-                namePlaceholder: 'e.g. Pieter, Mia, Stargazer...',
-                btnStartQuest: 'Start the Night Quest →',
-                btnGoogle: 'Continue with Google',
-                hudRankLabel: 'Explorer Rank',
-                hudRingSub: 'Found',
-                hudNextRank: (xp) => `${xp} XP to next rank`,
-                hudMaxRank: 'All 12 Quests Complete! 🎉',
-                filterAll: 'All (12)',
-                filterTodo: 'Remaining',
-                filterUnlocked: 'Completed',
-                filterArch: 'Architecture',
-                filterHist: 'History',
-                filterNight: '✨ Night Sky',
-                filterHidden: 'Hidden Gems',
-                whereToLook: 'Where to look:',
-                btnTickOff: 'Tick Off & Unlock Story',
-                storyUnlockedBadge: '✦ Story Unlocked',
-                foundAt: 'Found at',
-                noteLabel: 'My Field Note',
-                notePlaceholder: 'Add a quick field note (e.g. "Echo was amazing!")...',
-                btnSaveNote: 'Save',
-                noteSavedToast: 'Field note saved to cloud',
-                questUnlockedToast: (xp) => `Story Unlocked! +${xp} XP`,
-                themeDayToast: 'Switched to Day Mode',
-                themeNightToast: 'Switched to Night Mode',
-                btnUntick: 'Untick',
-                lbEyebrow: 'Live Group Scoreboard',
-                lbTitle: "Tonight's Explorers",
-                lbLive: 'Live',
-                lbSubtitle: 'Everyone logged in tonight appears here in real time. Hover or tap any badge to see its meaning!',
-                lbEmpty: 'No explorers on the board yet. Tick off your first quest!',
-                lbYou: 'YOU',
-                infoEyebrow: 'Saturday, 12 December 2026',
-                infoTitle: '47 Tucanae Stargazing Picnic',
-                sched1Time: '17:00 — Gates Open',
-                sched1Desc: 'Arrive early to grab a prime spot on the fynbos picnic lawn and catch the sunset views.',
-                sched2Time: '18:30 — Optional Guided Tour',
-                sched2Desc: 'Learn the architectural symbolism firsthand before twilight deepens.',
-                sched3Time: 'Sunset – 22:00 — Telescopes with OOG',
-                sched3Desc: 'Orion Observasie Groep astronomers guide you to 47 Tucanae and southern-sky wonders.',
-                rulesTitle: 'Evening Reminders',
-                rule1: 'No glass bottles or open flames/braais on the mountain reserve.',
-                rule2: 'Bring a warm jacket or blanket—Paarl Mountain gets breezy after dark.',
-                rule3: 'Bring a small torch (or use a red-light filter near the telescopes!).',
-                rule4: "Proceeds support the Let's Read! / Laat Ons Lees! children's literacy project.",
-                cheatTitle: 'Quick Symbolism Cheat Sheet',
-                cs1Title: 'Left (3 Shrinking Pillars)',
-                cs1Desc: 'Western European roots fading as Afrikaans grew independent.',
-                cs2Title: 'Right (3 Growing Mounds)',
-                cs2Desc: 'Indigenous African languages & cultures (Khoi, Nguni, Sotho).',
-                cs3Title: 'Stairway Wall',
-                cs3Desc: 'Malay & Eastern heritage woven into the language.',
-                cs4Title: '57m Hollow Spire + Fountain',
-                cs4Desc: 'A living, fast-rising language open to endless growth.',
-                tabQuestsLabel: 'Quests',
-                tabLbLabel: 'Leaderboard',
-                tabInfoLabel: 'Tonight',
-                modalProfileTitle: 'Explorer Profile',
-                btnClose: 'Close',
-                btnSignOut: 'Sign Out',
-                errEnterName: 'Please enter an Explorer Name to join the quest.'
-            },
-            af: {
-                headerTitle: 'Taalmonument Aand-avontuur',
-                headerSub: 'Paarlberg • 12 Des 2026',
-                gateBadge: '47 Tucanae Sterrekykpiekniek • Vanaand',
-                gateTitle: 'Sluit aan by die Aand-avontuur',
-                gateSubtitle: 'Verken die Afrikaanse Taalmonument vanaand. Merk 12 werklike bakens af om verborge stories te ontsluit, veldnotas te stoor en op die groep-telbord mee te ding.',
-                pickAvatarLabel: 'Kies Jou Verkenner-kenteken',
-                nameInputLabel: 'Jou Verkenner-naam',
-                namePlaceholder: 'bv. Pieter, Mia, Sterrekyker...',
-                btnStartQuest: 'Begin die Aand-avontuur →',
-                btnGoogle: 'Gaan voort met Google',
-                hudRankLabel: 'Verkenner-rang',
-                hudRingSub: 'Gevind',
-                hudNextRank: (xp) => `${xp} XP tot volgende rang`,
-                hudMaxRank: 'Al 12 Opdragte Voltooi! 🎉',
-                filterAll: 'Alles (12)',
-                filterTodo: 'Oorblywend',
-                filterUnlocked: 'Voltooi',
-                filterArch: 'Argitektuur',
-                filterHist: 'Geskiedenis',
-                filterNight: '✨ Naghemel',
-                filterHidden: 'Verborge Skatte',
-                whereToLook: 'Waar om te kyk:',
-                btnTickOff: 'Merk af & Ontsluit Storie',
-                storyUnlockedBadge: '✦ Storie Ontsluit',
-                foundAt: 'Gevind om',
-                noteLabel: 'My Veldnota',
-                notePlaceholder: 'Voeg ’n vinnige veldnota by (bv. "Die eggo was mal!")...',
-                btnSaveNote: 'Stoor',
-                noteSavedToast: 'Veldnota in die wolk gestoor',
-                questUnlockedToast: (xp) => `Storie Ontsluit! +${xp} XP`,
-                themeDayToast: 'Oorgeskakel na Dagmodus',
-                themeNightToast: 'Oorgeskakel na Nagmodus',
-                btnUntick: 'Ontmerk',
-                lbEyebrow: 'Lewendige Groep-telbord',
-                lbTitle: 'Vanaand se Verkenners',
-                lbLive: 'Lewendig',
-                lbSubtitle: 'Almal wat vanaand aangemeld is verskyn intyds hier. Hou oor of tik enige kenteken om sy betekenis te sien!',
-                lbEmpty: 'Nog geen verkenners op die telbord nie. Merk jou eerste baken af!',
-                lbYou: 'JY',
-                infoEyebrow: 'Saterdag, 12 Desember 2026',
-                infoTitle: '47 Tucanae Sterrekykpiekniek',
-                sched1Time: '17:00 — Hekke Open',
-                sched1Desc: 'Kom vroeg om ’n lekker plek op die fynbos-piekniekgrasperk te kry en die sonsondergang te geniet.',
-                sched2Time: '18:30 — Opsionele Begeleide Toer',
-                sched2Desc: 'Leer die argitektoniese simboliek eerstehands voordat dit donker word.',
-                sched3Time: 'Sonsondergang – 22:00 — Teleskope met OOG',
-                sched3Desc: 'Orion Observasie Groep se sterrekundiges wys jou 47 Tucanae en suidelike sterrewonders.',
-                rulesTitle: 'Aand-herinneringe',
-                rule1: 'Geen glasbottels of oop vure/braais in die bergreservaat nie.',
-                rule2: 'Bring ’n warm baadjie of kombers—Paarlberg raak koel ná donker.',
-                rule3: 'Bring ’n klein flits (of gebruik ’n rooi liggie naby die teleskope!).',
-                rule4: 'Opbrengs ondersteun die Laat Ons Lees! / Let’s Read! kindergeletterdheidsprojek.',
-                cheatTitle: 'Vinnige Simboliek-gids',
-                cs1Title: 'Links (3 Dalende Suile)',
-                cs1Desc: 'Wes-Europese wortels wat afneem namate Afrikaans onafhanklik groei.',
-                cs2Title: 'Regs (3 Groeiende Koepels)',
-                cs2Desc: 'Inheemse Afrikatale & kulture (Khoi, Nguni, Sotho).',
-                cs3Title: 'Trapmuur',
-                cs3Desc: 'Maleise & Oosterse erfenis verweef in die taal.',
-                cs4Title: '57m Hol Hoofsuil + Fontein',
-                cs4Desc: '’n Lewende, snel stygende taal oop vir eindelose groei.',
-                tabQuestsLabel: 'Soeklys',
-                tabLbLabel: 'Telbord',
-                tabInfoLabel: 'Vanaand',
-                modalProfileTitle: 'Verkenner-profiel',
-                btnClose: 'Sluit',
-                btnSignOut: 'Meld Af',
-                errEnterName: 'Tik asseblief ’n Verkenner-naam in om aan te sluit.'
-            }
-        };
-
-        // ---------------------------------------------------------
-        // 4. EXPLORER RANKS (BILINGUAL)
-        // ---------------------------------------------------------
-        const RANKS = [
-            { minXp: 0,    en: 'Mountain Visitor',      af: 'Bergbesoeker' },
-            { minXp: 200,  en: 'Language Explorer',     af: 'Taalverkenner' },
-            { minXp: 500,  en: 'Twilight Sleuth',       af: 'Skemer-Speurder' },
-            { minXp: 900,  en: 'Paarl Mountain Master', af: 'Paarlberg-Meester' },
-            { minXp: 1150, en: 'Stargazing Legend',     af: 'Sterrekyk-Legende' }
-        ];
-
-        // ---------------------------------------------------------
-        // 5. 12 REAL-WORLD SCAVENGER HUNT QUESTS (EN & AFR)
-        // ---------------------------------------------------------
-        const QUESTS = [
-            {
-                id: 'q1', xp: 50, catKey: 'history',
-                en: {
-                    cat: 'History',
-                    title: 'Step on "Dit is ons erns"',
-                    hint: 'Look down at the paving along the main entrance walkway.',
-                    teaser: 'Most visitors stare straight up at the spire and walk right over a famous 1905 challenge...',
-                    story: 'In 1905, politician "Onze Jan" Hofmeyr gave a speech asking "Is \'t u ernst?" ("Are you serious about this?"). Architect Jan van Wijk flipped it into the defiant answer "Dit is ons erns" ("We are serious") right in the paving under your feet. On 10 Oct 1975, 40,000 people gathered here for the opening, where poet Adam Small\'s Afrikaans rendition of "Nkosi Sikelel\' iAfrika" was read aloud.'
-                },
-                af: {
-                    cat: 'Geskiedenis',
-                    title: 'Trap op "Dit is ons erns"',
-                    hint: 'Kyk af na die plaveisel langs die hoofingangspad.',
-                    teaser: 'Meeste besoekers kyk reguit op na die hoofsuil en stap dwarsdeur ’n bekende 1905-uitdaging...',
-                    story: 'In 1905 het politikus "Onze Jan" Hofmeyr gevra "Is \'t u ernst?" ("Is dit julle erns?"). Argitek Jan van Wijk het dit omgekeer in die trotse antwoord "Dit is ons erns" reg in die plaveisel onder jou voete. Op 10 Okt 1975 het 40 000 mense die opening bygewoon, waar Adam Small se Afrikaanse weergawe van "Nkosi Sikelel\' iAfrika" voorgelees is.'
-                }
-            },
-            {
-                id: 'q2', xp: 100, catKey: 'architecture',
-                en: {
-                    cat: 'Architecture',
-                    title: 'Step Inside the Hollow 57m Spire & Test the Echo',
-                    hint: 'Walk right into the base of the tallest central pillar.',
-                    teaser: 'It looks solid from afar, yet 400 people can fit inside. Look straight up and whisper...',
-                    story: 'Visitors are amazed to discover the 57m spire is hollow—big enough to seat 400 people for intimate events! Look straight up through the open blunt tip symbolizing endless growth, test the surreal acoustics, and notice how the fountain water and wall slits create N.P. van Wyk Louw\'s "gleaming tool" (glansende werktuig).'
-                },
-                af: {
-                    cat: 'Argitektuur',
-                    title: 'Stap Binne die Hol 57m Hoofsuil & Toets die Eggo',
-                    hint: 'Stap reg binne-in die basis van die hoogste sentrale suil.',
-                    teaser: 'Van ver lyk dit solied, maar 400 mense kan binne sit. Kyk reguit op en fluister...',
-                    story: 'Besoekers is verstom om te ontdek dat die 57m-hoofsuil hol is—groot genoeg vir 400 mense by intieme geleenthede! Kyk reguit op deur die oop punt wat eindelose groei simboliseer, toets die ongelooflike akoestiek, en sien hoe die fonteinwater en muursplete N.P. van Wyk Louw se "glansende werktuig" skep.'
-                }
-            },
-            {
-                id: 'q3', xp: 75, catKey: 'architecture',
-                en: {
-                    cat: 'Architecture',
-                    title: 'Feel the Paarl Granite Concrete',
-                    hint: 'Run your hand across any of the sandblasted monument walls.',
-                    teaser: 'This isn\'t ordinary grey concrete—it was literally made from the mountain beneath you.',
-                    story: 'Jan van Wijk walked up an old fire path to choose this site and insisted the concrete be mixed with crushed local Paarl granite and white sand. That way, the monument harmonizes with the 500-million-year-old granite boulders of Paarl Mountain—which the indigenous Khoikhoi called Skilpadberg (Tortoise Mountain).'
-                },
-                af: {
-                    cat: 'Argitektuur',
-                    title: 'Voel die Paarl-granietbeton',
-                    hint: 'Vryf met jou hand oor enige van die gesandstraalde monumentmure.',
-                    teaser: 'Hierdie is nie gewone grys beton nie—dit is letterlik uit die berg onder jou gemaak.',
-                    story: 'Jan van Wijk het met ’n ou brandpad opgestap om die terrein te kies en aangedring dat die beton met fyngekapte Paarl-graniet en witsand gemeng word. So smelt dit saam met die 500-miljoen-jaar-oue granietrotse van Paarlberg—wat die inheemse Khoikhoi Skilpadberg genoem het.'
-                }
-            },
-            {
-                id: 'q4', xp: 150, catKey: 'hidden',
-                en: {
-                    cat: 'Hidden Gems',
-                    title: "Find Jan van Wijk's Resting Place in the Groen Galery",
-                    hint: 'Explore behind the monument among the boulders & wild olive trees.',
-                    teaser: 'A secret almost every visitor walks past: the architect never truly left Paarl Mountain...',
-                    story: 'Architect Jan van Wijk loved this site so deeply that after his death in 2005, his ashes were embedded into a granite rock in the open-air Groen Galery. Look for the memorial plaque and remember his parting plea: "Skep dit, praat dit, bemin dit... moenie dat dit doodgaan nie" ("Create it, speak it, love it... don\'t let it die").'
-                },
-                af: {
-                    cat: 'Verborge Skatte',
-                    title: 'Vind Jan van Wijk se Rusplek in die Groen Galery',
-                    hint: 'Verken agter die monument tussen die rotse en wilde olyfbome.',
-                    teaser: '’n Geheim waarby byna elke besoeker verbystap: die argitek het Paarlberg nooit werklik verlaat nie...',
-                    story: 'Argitek Jan van Wijk was so lief vir hierdie plek dat sy as ná sy dood in 2005 in ’n granietrots in die opelug Groen Galery verseël is. Soek die gedenkplaat en onthou sy laaste versoek: "Skep dit, praat dit, bemin dit... moenie dat dit doodgaan nie."'
-                }
-            },
-            {
-                id: 'q5', xp: 75, catKey: 'architecture',
-                en: {
-                    cat: 'Architecture',
-                    title: 'Decode the 3 Western Pillars & 3 African Domes',
-                    hint: 'Stand facing the monument: compare the 3 left pillars vs. the 3 right domes.',
-                    teaser: 'One side shrinks while the other grows—a clever architectural message hiding in plain sight.',
-                    story: 'Notice the architectural poetry: the three Western European columns on the left get shorter (fading European influence), while the three rounded domes on the right (Khoi, Nguni, Sotho) grow larger (rising African influence) as Afrikaans became a uniquely African language.'
-                },
-                af: {
-                    cat: 'Argitektuur',
-                    title: 'Ontsyfer die 3 Westerse Suile & 3 Afrika-koepels',
-                    hint: 'Staan voor die monument: vergelyk die 3 linkersuile teenoor die 3 regterkoepels.',
-                    teaser: 'Een kant krimp terwyl die ander kant groei—’n slim argitektoniese boodskap reg voor jou.',
-                    story: 'Let op die argitektoniese poësie: die drie Wes-Europese suile links word korter (afnemende Europese invloed), terwyl die drie geronde koepels regs (Khoi, Nguni, Sotho) groter word (groeiende Afrika-invloed) namate Afrikaans ’n unieke Afrikataal geword het.'
-                }
-            },
-            {
-                id: 'q6', xp: 100, catKey: 'hidden',
-                en: {
-                    cat: 'Hidden Gems',
-                    title: 'Spot the Hidden Malay Wall',
-                    hint: 'Look closely at the curved wall tucked along the stairway.',
-                    teaser: 'Easy to miss if you rush up the steps, yet it honours some of Afrikaans\'s earliest roots.',
-                    story: 'Set slightly apart yet united with the main structure, this wall honours the Malay language, culture, and enslaved people from the East who shaped Afrikaans—and wrote some of its earliest texts in Arabic script—giving everyday words like piesang, bobotie, piering, and baie.'
-                },
-                af: {
-                    cat: 'Verborge Skatte',
-                    title: 'Sien die Verborge Maleise Muur Raak',
-                    hint: 'Kyk fyn na die geboë muur langs die trappe.',
-                    teaser: 'Maklik om mis te kyk as jy vinnig opstap, maar dit vereer van Afrikaans se vroegste wortels.',
-                    story: 'Effens eenkant maar steeds verenig met die hoofstruktuur, vereer hierdie muur die Maleise taal, kultuur en slawe uit die Ooste wat Afrikaans gevorm het—en van die vroegste tekste in Arabiese skrif geskryf het—met alledaagse woorde soos piesang, bobotie, piering en baie.'
-                }
-            },
-            {
-                id: 'q7', xp: 75, catKey: 'architecture',
-                en: {
-                    cat: 'Architecture',
-                    title: 'Stand on the Bridge & Water Fountain',
-                    hint: 'Stand on the central span where the European & African arcs meet over the water.',
-                    teaser: 'You are standing on a poem turned into stone—a "double-edged sword" between two worlds.',
-                    story: 'You are standing at the exact meeting point inspired by poet N.P. van Wyk Louw\'s famous words: Afrikaans as a bridge between the "clear West" and "magical Africa," and a "double-edged sword" whose worth depends entirely on how we choose to use it.'
-                },
-                af: {
-                    cat: 'Argitektuur',
-                    title: 'Staan op die Brug & Waterfontein',
-                    hint: 'Staan op die sentrale brug waar die Europese en Afrika-boë oor die water ontmoet.',
-                    teaser: 'Jy staan op ’n gedig wat in klip verander is—’n "tweesnydende swaard" tussen twee wêrelde.',
-                    story: 'Jy staan op die presiese ontmoetingspunt geïnspireer deur N.P. van Wyk Louw se bekende woorde: Afrikaans as ’n brug tussen die "helder Weste" en "magiese Afrika", en ’n "tweesnydende swaard" waarvan die waarde afhang van hoe ons dit gebruik.'
-                }
-            },
-            {
-                id: 'q8', xp: 100, catKey: 'night',
-                en: {
-                    cat: 'Night Sky',
-                    title: 'Spot Table Mountain & the Paarl Valley Lights',
-                    hint: 'Head to the western viewing terrace overlooking the valley.',
-                    teaser: 'Watch the Boland Winelands turn into a second starry sky below your feet.',
-                    story: 'On a clear evening you can spot Table Mountain\'s flat silhouette 60 km away on the horizon. As twilight deepens into night, the entire Paarl Winelands lights up below you like a second sky.'
-                },
-                af: {
-                    cat: 'Naghemel',
-                    title: 'Sien Tafelberg & die Paarlvallei se Liggies',
-                    hint: 'Stap na die westelike uitkykterras wat oor die vallei uitkyk.',
-                    teaser: 'Kyk hoe die Boland-wynlande in ’n tweede sterrehemel onder jou voete verander.',
-                    story: 'Op ’n helder aand kan jy Tafelberg se plat silhoeët 60 km ver op die horison sien. Namate die skemer donker word, verlig die hele Paarl-wynlande onder jou soos ’n tweede naghemel.'
-                }
-            },
-            {
-                id: 'q9', xp: 100, catKey: 'hidden',
-                en: {
-                    cat: 'Hidden Gems',
-                    title: 'Test the Amphitheatre Acoustics & Fynbos Garden',
-                    hint: 'Stroll along the garden paths toward the terraced open-air amphitheatre.',
-                    teaser: 'Rare plants found almost nowhere else on Earth—plus a 4,000-seat stage under the stars.',
-                    story: 'Over 40 indigenous fynbos and succulent species grow here—including rare plants found only on Paarl Mountain and the foothills of Somerset West and Wellington. Nearby sits the open-air amphitheatre that seats up to 4,000 people for summer concerts under the stars.'
-                },
-                af: {
-                    cat: 'Verborge Skatte',
-                    title: 'Toets die Amfiteater-akoestiek & Fynbostuin',
-                    hint: 'Wandel langs die tuinpaadjies na die geterrasseerde opelug-amfiteater.',
-                    teaser: 'Skaars plante wat byna nêrens anders op aarde groei nie—plus ’n verhoog vir 4 000 mense onder die sterre.',
-                    story: 'Meer as 40 inheemse fynbos- en vetplantspesies groei hier—insluitend skaars plante wat net op Paarlberg en die voetheuwels van Somerset-Wes en Wellington voorkom. Naby lê die opelug-amfiteater met plek vir 4 000 mense tydens somerkonserte.'
-                }
-            },
-            {
-                id: 'q10', xp: 100, catKey: 'night',
-                en: {
-                    cat: 'Night Sky',
-                    title: 'Watch the Monument Glow Under Floodlights',
-                    hint: 'Step back onto the picnic lawn once the floodlights switch on at dusk.',
-                    teaser: 'When the sun drops behind the Boland, the 1975 concrete undergoes a sci-fi transformation.',
-                    story: 'Visitors who stay past sunset say the floodlights completely transform the 1975 modernist concrete against the dark mountain sky into a glowing, almost sci-fi sculpture.'
-                },
-                af: {
-                    cat: 'Naghemel',
-                    title: 'Kyk hoe die Monument Onder Spreiligte Gloei',
-                    hint: 'Staan terug op die piekniekgrasperk sodra die spreiligte teen skemer aanskakel.',
-                    teaser: 'Wanneer die son agter die Boland sak, ondergaan die 1975-beton ’n amper wetenskapfiksie-transformasie.',
-                    story: 'Besoekers wat ná sonsondergang bly, sê die spreiligte verander die 1975 modernistiese beton teen die donker berghemel in ’n gloeiende, byna wetenskapfiksie-beeldhouwerk.'
-                }
-            },
-            {
-                id: 'q11', xp: 150, catKey: 'night',
-                en: {
-                    cat: 'Night Sky',
-                    title: 'Spot 47 Tucanae Through a Telescope',
-                    hint: 'Visit the Orion Observasie Groep (OOG) telescopes on the stargazing lawn tonight.',
-                    teaser: 'Over a million ancient stars packed into one shimmering sphere ~14,500 light-years away...',
-                    story: 'Tonight\'s special 47 Tucanae Stargazing Picnic with the Orion Observasie Groep (OOG)! 47 Tucanae is one of the brightest globular star clusters in the southern sky—over a million ancient stars packed into a shimmering sphere ~14,500 light-years away. Bonus: tonight\'s picnic supports the Let\'s Read! / Laat Ons Lees! children\'s literacy project.'
-                },
-                af: {
-                    cat: 'Naghemel',
-                    title: 'Sien 47 Tucanae Deur ’n Teleskoop',
-                    hint: 'Besoek die Orion Observasie Groep (OOG) se teleskope vanaand op die sterrekykgrasperk.',
-                    teaser: 'Meer as ’n miljoen antieke sterre saamgepak in een glinsterende bol ~14 500 ligjare ver...',
-                    story: 'Vanaand se spesiale 47 Tucanae Sterrekykpiekniek saam met die Orion Observasie Groep (OOG)! 47 Tucanae is een van die helderste bolvormige sterreswerms in die suidelike hemel—meer as ’n miljoen sterre ~14 500 ligjare ver. Bonus: vanaand se piekniek ondersteun die Laat Ons Lees! / Let’s Read! kindergeletterdheidsprojek.'
-                }
-            },
-            {
-                id: 'q12', xp: 75, catKey: 'history',
-                en: {
-                    cat: 'History',
-                    title: 'Find the Literary Plaques & Twin 26m Column',
-                    hint: 'Read the bronze literary inscriptions and line up the 57m & 26m columns.',
-                    teaser: 'Read the poetic quotes that inspired the entire monument—plus a fun South African trivia fact!',
-                    story: 'The bronze plaques quote C.J. Langenhoven and N.P. van Wyk Louw—the exact literary visions Jan van Wijk translated into concrete. Alongside the 57m Language Spire stands its 26m twin representing the Republic of South Africa. Fun trivia: Paarl isn\'t the only language monument in SA—the first was built in Burgersdorp in 1893!'
-                },
-                af: {
-                    cat: 'Geskiedenis',
-                    title: 'Vind die Literêre Plate & 26m Tweelingsuil',
-                    hint: 'Lees die brons literêre inskripsies en kyk na die 57m- en 26m-suile saam.',
-                    teaser: 'Lees die poëtiese aanhalings wat die hele monument geïnspireer het—plus lekker Suid-Afrikaanse trivia!',
-                    story: 'Die bronsplate haal C.J. Langenhoven en N.P. van Wyk Louw aan—die presiese literêre visies wat Jan van Wijk in beton vertaal het. Langs die 57m Taalsuil staan sy 26m tweeling vir die Republiek van Suid-Afrika. Lekker trivia: Paarl is nie die enigste taalmonument in SA nie—die eerste is in 1893 in Burgersdorp gebou!'
-                }
-            }
-        ];
-
-        // ---------------------------------------------------------
-        // 6. APPLICATION STATE
-        // ---------------------------------------------------------
-        let state = {
-            lang: 'en',
-            theme: 'dark',
-            activeTab: 'quests',
-            activeFilter: 'all',
-            selectedAvatar: '🔭',
-            profile: null, // { name, avatar }
-            completed: {}, // { q1: { ts: 173402..., note: "..." } }
-            leaderboard: []
-        };
-
-        // ---------------------------------------------------------
-        // 7. VISUAL EFFECTS: STARFIELD, DYNAMIC ISLAND TOAST, BURST
-        // ---------------------------------------------------------
-        function initStarfield() {
-            const layer = document.getElementById('starLayer');
-            let html = '';
-            for (let i = 0; i < 48; i++) {
-                const x = Math.random() * 100;
-                const y = Math.random() * 100;
-                const size = Math.random() * 2.2 + 0.9;
-                const dur = (Math.random() * 4 + 2.5).toFixed(1);
-                const op = (Math.random() * 0.55 + 0.25).toFixed(2);
-                html += `<div class="star" style="left:${x}%;top:${y}%;width:${size}px;height:${size}px;--dur:${dur}s;--op:${op};"></div>`;
-            }
-            layer.innerHTML = html;
-        }
-
-        function showToast(icon, text) {
-            const toast = document.getElementById('dynamicIslandToast');
-            document.getElementById('toastIcon').textContent = icon;
-            document.getElementById('toastText').textContent = text;
-            toast.classList.add('show');
-            if (toastTimer) clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
-        }
-
-        function triggerStarburst(event) {
-            const cx = event?.clientX || window.innerWidth / 2;
-            const cy = event?.clientY || window.innerHeight / 2;
-            const colors = ['#F59E0B', '#FDE68A', '#818CF8', '#34D399', '#FFFFFF'];
-
-            for (let i = 0; i < 20; i++) {
-                const p = document.createElement('div');
-                p.className = 'burst-particle';
-                const angle = (Math.PI * 2 * i) / 20 + (Math.random() * 0.3);
-                const dist = 42 + Math.random() * 72;
-                const size = 5 + Math.random() * 4;
-                p.style.left = `${cx}px`;
-                p.style.top = `${cy}px`;
-                p.style.width = `${size}px`;
-                p.style.height = `${size}px`;
-                p.style.backgroundColor = colors[i % colors.length];
-                p.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
-                p.style.setProperty('--ty', `${Math.sin(angle) * dist}px`);
-                document.body.appendChild(p);
-                setTimeout(() => p.remove(), 900);
-            }
-        }
-
-        // ---------------------------------------------------------
-        // 8. DAY / NIGHT THEME SWITCHER
-        // ---------------------------------------------------------
-        function applyTheme(theme, notify = false) {
-            state.theme = theme;
-            const html = document.documentElement;
-            const icon = document.getElementById('themeIcon');
-            if (theme === 'dark') {
-                html.classList.add('dark');
-                icon.textContent = '☀️';
-            } else {
-                html.classList.remove('dark');
-                icon.textContent = '🌙';
-            }
-            if (notify) {
-                const t = UI[state.lang];
-                showToast(theme === 'dark' ? '🌙' : '☀️', theme === 'dark' ? t.themeNightToast : t.themeDayToast);
-            }
-        }
-
-        window.toggleTheme = function () {
-            const next = state.theme === 'dark' ? 'light' : 'dark';
-            applyTheme(next, true);
-            syncToFirestore();
-        };
-
-        // ---------------------------------------------------------
-        // 9. COMPUTED HELPERS (XP & RANKS)
-        // ---------------------------------------------------------
-        function calculateXp(completedMap) {
-            return QUESTS.reduce((sum, q) => sum + (completedMap[q.id] ? q.xp : 0), 0);
-        }
-
-        function getRank(xp) {
-            let current = RANKS[0];
-            let next = null;
-            for (let i = 0; i < RANKS.length; i++) {
-                if (xp >= RANKS[i].minXp) {
-                    current = RANKS[i];
-                    next = RANKS[i + 1] || null;
-                }
-            }
-            return { current, next };
-        }
-
-        function formatTime(ts) {
-            if (!ts) return '';
-            return new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        }
-
-        // ---------------------------------------------------------
-        // 10. FIRESTORE SYNC (STRICT PATHS & AUTH GUARD)
-        // ---------------------------------------------------------
-        async function syncToFirestore() {
-            if (!db || !currentUser || !state.profile) return;
-            const uid = currentUser.uid;
-            const xp = calculateXp(state.completed);
-            const foundCount = Object.keys(state.completed).length;
-
-            try {
-                const userDocRef = doc(db, 'artifacts', appId, 'users', uid, 'questProgress', 'state');
-                await setDoc(userDocRef, {
-                    name: state.profile.name,
-                    avatar: state.profile.avatar,
-                    theme: state.theme,
-                    completed: state.completed,
-                    xp,
-                    foundCount,
-                    updatedAt: Date.now()
-                }, { merge: true });
-
-                const lbDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'leaderboard', uid);
-                await setDoc(lbDocRef, {
-                    uid,
-                    name: state.profile.name,
-                    avatar: state.profile.avatar,
-                    xp,
-                    foundCount,
-                    updatedAt: Date.now()
-                }, { merge: true });
-            } catch (err) {
-                console.error('Firestore sync error:', err);
-            }
-        }
-
-        function attachFirestoreListeners(user) {
-            if (!db || !user) return;
-            if (unsubUserProgress) unsubUserProgress();
-            if (unsubLeaderboard) unsubLeaderboard();
-
-            const userDocRef = doc(db, 'artifacts', appId, 'users', user.uid, 'questProgress', 'state');
-            unsubUserProgress = onSnapshot(userDocRef, (snap) => {
-                if (snap.exists()) {
-                    const data = snap.data();
-                    if (data.name) {
-                        state.profile = { name: data.name, avatar: data.avatar || '🔭' };
-                    }
-                    if (data.theme && (data.theme === 'dark' || data.theme === 'light')) {
-                        applyTheme(data.theme, false);
-                    }
-                    state.completed = data.completed || {};
-                    updateScreenVisibility();
-                    renderAll();
-                } else {
-                    updateScreenVisibility();
-                }
-            }, (err) => {
-                console.error('User progress listener error:', err);
-                updateScreenVisibility();
-            });
-
-            const lbColRef = collection(db, 'artifacts', appId, 'public', 'data', 'leaderboard');
-            unsubLeaderboard = onSnapshot(lbColRef, (snap) => {
-                const list = [];
-                snap.forEach(d => list.push(d.data()));
-                list.sort((a, b) => (b.xp || 0) - (a.xp || 0) || (b.foundCount || 0) - (a.foundCount || 0));
-                state.leaderboard = list;
-                renderLeaderboard();
-            }, (err) => {
-                console.error('Leaderboard listener error:', err);
-            });
-        }
-
-        // ---------------------------------------------------------
-        // 11. AUTHENTICATION FLOW
-        // ---------------------------------------------------------
-        async function initAuth() {
-            if (!auth) {
-                updateScreenVisibility();
-                return;
-            }
-
-            try {
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    await signInWithCustomToken(auth, __initial_auth_token);
-                } else {
-                    await signInAnonymously(auth);
-                }
-            } catch (err) {
-                console.error('Initial auth error:', err);
-            }
-
-            onAuthStateChanged(auth, (user) => {
-                currentUser = user;
-                if (user) {
-                    attachFirestoreListeners(user);
-                } else {
-                    state.profile = null;
-                    state.completed = {};
-                    updateScreenVisibility();
-                }
-            });
-        }
-
-        window.joinNightQuest = async function () {
-            const input = document.getElementById('explorerNameInput');
-            const errBox = document.getElementById('loginErrorMsg');
-            const name = input.value.trim();
-
-            if (!name) {
-                errBox.textContent = UI[state.lang].errEnterName;
-                errBox.classList.remove('hidden');
-                return;
-            }
-            errBox.classList.add('hidden');
-
-            if (auth && !currentUser) {
-                try { await signInAnonymously(auth); } catch (e) { console.error(e); }
-            }
-
-            state.profile = { name, avatar: state.selectedAvatar };
-            updateScreenVisibility();
-            renderAll();
-            await syncToFirestore();
-        };
-
-        window.signInWithGoogle = async function () {
-            const errBox = document.getElementById('loginErrorMsg');
-            errBox.classList.add('hidden');
-            if (!auth) return;
-
-            try {
-                const provider = new GoogleAuthProvider();
-                const res = await signInWithPopup(auth, provider);
-                const displayName = res.user.displayName || 'Explorer';
-                state.profile = { name: displayName, avatar: state.selectedAvatar };
-                updateScreenVisibility();
-                renderAll();
-                await syncToFirestore();
-            } catch (err) {
-                errBox.textContent = state.lang === 'en'
-                    ? 'Google popup was blocked here—just enter your Explorer Name above and tap Start!'
-                    : 'Google-aanmelding is hier geblokkeer—tik net jou Verkenner-naam hierbo in en begin!';
-                errBox.classList.remove('hidden');
-            }
-        };
-
-        window.handleSignOut = async function () {
-            closeProfileModal();
-            state.profile = null;
-            state.completed = {};
-            if (auth) {
-                try {
-                    await signOut(auth);
-                    await signInAnonymously(auth);
-                } catch (e) { console.error(e); }
-            }
-            updateScreenVisibility();
-        };
-
-        // ---------------------------------------------------------
-        // 12. INTERACTIVE ACTIONS (TICK, NOTE, TABS, LANG)
-        // ---------------------------------------------------------
-        window.toggleQuest = async function (questId, event) {
-            const quest = QUESTS.find(q => q.id === questId);
-            if (state.completed[questId]) {
-                delete state.completed[questId];
-            } else {
-                state.completed[questId] = { ts: Date.now(), note: '' };
-                triggerStarburst(event);
-                if (quest) showToast('✦', UI[state.lang].questUnlockedToast(quest.xp));
-            }
-            renderAll();
-            await syncToFirestore();
-        };
-
-        window.saveFieldNote = async function (questId) {
-            const input = document.getElementById(`note-${questId}`);
-            if (!input || !state.completed[questId]) return;
-            state.completed[questId].note = input.value.trim();
-            showToast('✓', UI[state.lang].noteSavedToast);
-            await syncToFirestore();
-        };
-
-        window.setFilter = function (filterKey) {
-            state.activeFilter = filterKey;
-            renderQuests();
-        };
-
-        window.selectAvatar = function (emoji) {
-            state.selectedAvatar = emoji;
-            renderAvatarPicker();
-        };
-
-        window.switchTab = function (tab) {
-            state.activeTab = tab;
-            ['quests', 'leaderboard', 'info'].forEach(t => {
-                const sec = document.getElementById(`tab${t.charAt(0).toUpperCase() + t.slice(1)}`);
-                const btn = document.getElementById(`navBtn${t.charAt(0).toUpperCase() + t.slice(1)}`);
-                const isActive = t === tab;
-                sec.classList.toggle('hidden', !isActive);
-                btn.style.color = isActive ? 'var(--accent-gold)' : 'var(--text-secondary)';
-            });
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        };
-
-        window.setLanguage = function (lang) {
-            state.lang = lang;
-            document.documentElement.lang = lang;
-
-            const btnEn = document.getElementById('btnLangEn');
-            const btnAf = document.getElementById('btnLangAf');
-            if (lang === 'en') {
-                btnEn.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold tracking-tight transition-all bg-amber-500 text-white shadow-sm';
-                btnAf.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold tracking-tight transition-all opacity-65 hover:opacity-100';
-            } else {
-                btnAf.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold tracking-tight transition-all bg-amber-500 text-white shadow-sm';
-                btnEn.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold tracking-tight transition-all opacity-65 hover:opacity-100';
-            }
-
-            const t = UI[lang];
-            document.getElementById('headerTitle').textContent = t.headerTitle;
-            document.getElementById('headerSub').textContent = t.headerSub;
-            document.getElementById('explorerNameInput').placeholder = t.namePlaceholder;
-
-            document.querySelectorAll('[data-i18n]').forEach(el => {
-                const key = el.getAttribute('data-i18n');
-                if (typeof t[key] === 'string') el.textContent = t[key];
-            });
-
-            renderAvatarPicker();
-            updateHeaderBadgeTooltip();
-            renderAll();
-        };
-
-        window.openProfileModal = function () {
-            if (!state.profile) return;
-            const xp = calculateXp(state.completed);
-            const { current } = getRank(xp);
-            const badge = getBadgeMeta(state.profile.avatar);
-            document.getElementById('modalAvatar').textContent = state.profile.avatar;
-            document.getElementById('modalName').textContent = state.profile.name;
-            document.getElementById('modalBadgeLabel').textContent = badge[state.lang].title;
-            document.getElementById('modalRank').textContent = current[state.lang];
-            document.getElementById('modalUserId').textContent = currentUser?.uid || 'guest-session';
-            document.getElementById('profileModal').classList.remove('hidden');
-        };
-
-        window.closeProfileModal = function () {
-            document.getElementById('profileModal').classList.add('hidden');
-        };
-
-        // ---------------------------------------------------------
-        // 13. RENDERING FUNCTIONS
-        // ---------------------------------------------------------
-        function updateHeaderBadgeTooltip() {
-            if (!state.profile) return;
-            const badge = getBadgeMeta(state.profile.avatar);
-            const tip = document.getElementById('headerBadgeTooltip');
-            if (tip) {
-                tip.children[0].textContent = `${badge.emoji} ${badge[state.lang].title}`;
-                tip.children[1].textContent = badge[state.lang].desc;
-            }
-        }
-
-        function updateScreenVisibility() {
-            const isJoined = Boolean(state.profile);
-            document.getElementById('loginGate').classList.toggle('hidden', isJoined);
-            document.getElementById('gameContainer').classList.toggle('hidden', !isJoined);
-            document.getElementById('bottomNav').classList.toggle('hidden', !isJoined);
-
-            const badge = document.getElementById('userHeaderBadge');
-            if (isJoined) {
-                badge.classList.remove('hidden');
-                badge.classList.add('flex');
-                document.getElementById('headerAvatar').textContent = state.profile.avatar;
-                document.getElementById('headerName').textContent = state.profile.name;
-                updateHeaderBadgeTooltip();
-            } else {
-                badge.classList.add('hidden');
-                badge.classList.remove('flex');
-            }
-        }
-
-        function renderAvatarPicker() {
-            const container = document.getElementById('avatarPicker');
-            container.innerHTML = BADGES.map((b, idx) => {
-                const isSelected = state.selectedAvatar === b.emoji;
-                const alignClass = idx % 4 === 0 ? 'align-left' : (idx % 4 === 3 ? 'align-right' : '');
-                return `
-                    <div class="badge-tooltip-wrap">
-                        <button type="button" onclick="selectAvatar('${b.emoji}')" class="w-14 h-14 rounded-2xl text-2xl flex items-center justify-center transition-all ${
-                            isSelected
-                            ? 'scale-105 shadow-lg shadow-amber-500/20'
-                            : 'opacity-80 hover:opacity-100'
-                        }" style="background: ${isSelected ? 'var(--accent-gold-soft)' : 'var(--bg-surface-subtle)'}; border: 1.5px solid ${isSelected ? 'var(--accent-gold)' : 'var(--border-hairline)'};" aria-label="${b[state.lang].title}">
-                            ${b.emoji}
-                        </button>
-                        <div class="badge-tooltip ${alignClass}">
-                            <p class="text-[11px] font-bold text-amber-400 mb-0.5">${b[state.lang].title}</p>
-                            <p class="text-[10px] leading-snug opacity-90">${b[state.lang].desc}</p>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-
-            // Update active badge preview below grid
-            const active = getBadgeMeta(state.selectedAvatar);
-            document.getElementById('previewBadgeTitle').textContent = `${active.emoji} ${active[state.lang].title}`;
-            document.getElementById('previewBadgeDesc').textContent = active[state.lang].desc;
-        }
-
-        function renderHud() {
-            const t = UI[state.lang];
-            const xp = calculateXp(state.completed);
-            const foundCount = Object.keys(state.completed).length;
-            const { current, next } = getRank(xp);
-
-            document.getElementById('hudRankName').textContent = current[state.lang];
-            document.getElementById('hudXp').textContent = xp;
-            document.getElementById('hudRingCount').textContent = `${foundCount}/${QUESTS.length}`;
-            document.getElementById('hudNextRankHint').textContent = next
-                ? t.hudNextRank(next.minXp - xp)
-                : t.hudMaxRank;
-
-            // Update Circular SVG Progress Ring (circumference = 2 * PI * 33 = 207.35)
-            const circumference = 207.35;
-            const pct = Math.min(1, foundCount / QUESTS.length);
-            document.getElementById('hudProgressRing').style.strokeDashoffset = (circumference * (1 - pct)).toFixed(2);
-        }
-
-        function renderQuests() {
-            const t = UI[state.lang];
-
-            const filters = [
-                { key: 'all', label: t.filterAll },
-                { key: 'todo', label: t.filterTodo },
-                { key: 'unlocked', label: t.filterUnlocked },
-                { key: 'architecture', label: t.filterArch },
-                { key: 'history', label: t.filterHist },
-                { key: 'night', label: t.filterNight },
-                { key: 'hidden', label: t.filterHidden }
-            ];
-
-            document.getElementById('filterPills').innerHTML = filters.map(f => {
-                const isActive = state.activeFilter === f.key;
-                return `
-                    <button onclick="setFilter('${f.key}')" class="flex-shrink-0 px-3.5 py-2 rounded-full text-xs font-semibold tracking-tight transition-all" style="
-                        background: ${isActive ? 'var(--accent-gold)' : 'var(--bg-glass)'};
-                        color: ${isActive ? '#FFFFFF' : 'var(--text-secondary)'};
-                        border: 1px solid ${isActive ? 'transparent' : 'var(--border-hairline)'};
-                    ">${f.label}</button>
-                `;
-            }).join('');
-
-            const visibleQuests = QUESTS.filter(q => {
-                const isDone = Boolean(state.completed[q.id]);
-                if (state.activeFilter === 'todo') return !isDone;
-                if (state.activeFilter === 'unlocked') return isDone;
-                if (['architecture', 'history', 'night', 'hidden'].includes(state.activeFilter)) {
-                    return q.catKey === state.activeFilter;
-                }
-                return true;
-            });
-
-            const listEl = document.getElementById('questList');
-            listEl.innerHTML = visibleQuests.map(q => {
-                const c = q[state.lang];
-                const doneData = state.completed[q.id];
-                const isDone = Boolean(doneData);
-
-                if (!isDone) {
-                    return `
-                        <article class="apple-glass rounded-[26px] p-5">
-                            <div class="flex items-center justify-between gap-2 mb-2.5">
-                                <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold tracking-tight" style="background: var(--bg-surface-subtle); color: var(--text-secondary);">
-                                    ${q.catKey === 'night' ? '✨ ' : ''}${c.cat}
-                                </span>
-                                <span class="text-xs font-bold" style="color: var(--accent-gold);">+${q.xp} XP</span>
-                            </div>
-
-                            <h3 class="text-lg font-bold tracking-tight mb-1.5" style="color: var(--text-primary);">${c.title}</h3>
-                            <p class="text-xs mb-2" style="color: var(--text-secondary);">
-                                <strong style="color: var(--accent-gold);">${t.whereToLook}</strong> ${c.hint}
-                            </p>
-                            <p class="text-sm leading-relaxed mb-4" style="color: var(--text-secondary);">${c.teaser}</p>
-
-                            <button onclick="toggleQuest('${q.id}', event)" class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 text-white font-semibold text-sm shadow-md shadow-amber-500/20 hover:brightness-105 active:scale-[0.98] transition-all flex items-center justify-center gap-2">
-                                <span>✓</span>
-                                <span>${t.btnTickOff}</span>
-                            </button>
-                        </article>
-                    `;
-                }
-
-                const safeNote = (doneData.note || '').replace(/"/g, '&quot;');
-                return `
-                    <article class="apple-glass rounded-[26px] p-5 animate-fade-up" style="border-color: var(--border-accent);">
-                        <div class="flex items-center justify-between gap-2 mb-2.5">
-                            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold tracking-tight" style="background: var(--accent-gold-soft); color: var(--accent-gold);">
-                                ${t.storyUnlockedBadge}
-                            </span>
-                            <span class="text-xs font-semibold" style="color: var(--accent-green);">+${q.xp} XP • ${t.foundAt} ${formatTime(doneData.ts)}</span>
-                        </div>
-
-                        <h3 class="text-lg font-bold tracking-tight mb-3" style="color: var(--text-primary);">${c.title}</h3>
-
-                        <div class="p-4 rounded-2xl text-sm leading-relaxed mb-4" style="background: var(--bg-surface-subtle); border: 1px solid var(--border-hairline); color: var(--text-primary);">
-                            ${c.story}
-                        </div>
-
-                        <!-- Personal Field Note -->
-                        <label for="note-${q.id}" class="block text-[11px] font-semibold uppercase tracking-wider mb-1.5 ml-1" style="color: var(--text-tertiary);">${t.noteLabel}</label>
-                        <div class="flex items-center gap-2 mb-3">
-                            <input
-                                id="note-${q.id}"
-                                type="text"
-                                value="${safeNote}"
-                                placeholder="${t.notePlaceholder}"
-                                class="apple-input flex-1 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm"
-                            />
-                            <button onclick="saveFieldNote('${q.id}')" class="px-4 py-2.5 rounded-xl text-xs font-semibold text-white bg-indigo-500 hover:bg-indigo-600 active:scale-95 transition-all flex-shrink-0">
-                                ${t.btnSaveNote}
-                            </button>
-                        </div>
-
-                        <div class="flex justify-end">
-                            <button onclick="toggleQuest('${q.id}', event)" class="text-xs font-medium opacity-60 hover:opacity-100 hover:text-rose-500 transition-colors">
-                                ${t.btnUntick}
-                            </button>
-                        </div>
-                    </article>
-                `;
-            }).join('');
-        }
-
-        function renderLeaderboard() {
-            const t = UI[state.lang];
-            const container = document.getElementById('leaderboardList');
-
-            if (!state.leaderboard.length) {
-                container.innerHTML = `<p class="text-sm text-center py-6" style="color: var(--text-secondary);">${t.lbEmpty}</p>`;
-                return;
-            }
-
-            container.innerHTML = state.leaderboard.map((entry, idx) => {
-                const isMe = currentUser && entry.uid === currentUser.uid;
-                const { current } = getRank(entry.xp || 0);
-                const badge = getBadgeMeta(entry.avatar);
-                const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
-                const pct = Math.min(100, Math.round(((entry.foundCount || 0) / QUESTS.length) * 100));
-
-                return `
-                    <div class="p-3.5 rounded-2xl transition-all" style="
-                        background: ${isMe ? 'var(--accent-gold-soft)' : 'var(--bg-surface-subtle)'};
-                        border: 1px solid ${isMe ? 'var(--border-accent)' : 'var(--border-hairline)'};
-                    ">
-                        <div class="flex items-center justify-between gap-3">
-                            <div class="flex items-center gap-3 min-w-0">
-                                <span class="w-7 text-center font-bold text-sm" style="color: var(--accent-gold);">${medal}</span>
-                                <div class="badge-tooltip-wrap" tabindex="0">
-                                    <span class="text-2xl leading-none cursor-pointer">${badge.emoji}</span>
-                                    <div class="badge-tooltip align-left">
-                                        <p class="text-[11px] font-bold text-amber-400 mb-0.5">${badge[state.lang].title}</p>
-                                        <p class="text-[10px] leading-snug opacity-90">${badge[state.lang].desc}</p>
-                                    </div>
-                                </div>
-                                <div class="min-w-0">
-                                    <p class="text-sm font-bold truncate" style="color: var(--text-primary);">
-                                        ${entry.name || 'Explorer'}
-                                        ${isMe ? `<span class="ml-1.5 px-1.5 py-0.5 rounded-md bg-amber-500 text-white text-[10px] font-bold">${t.lbYou}</span>` : ''}
-                                    </p>
-                                    <p class="text-[11px] truncate" style="color: var(--text-secondary);">${current[state.lang]} • ${entry.foundCount || 0}/12</p>
-                                </div>
-                            </div>
-                            <div class="text-right flex-shrink-0">
-                                <span class="text-sm font-bold" style="color: var(--accent-gold);">${entry.xp || 0} XP</span>
-                            </div>
-                        </div>
-                        <div class="w-full h-1.5 rounded-full overflow-hidden mt-2.5" style="background: var(--border-hairline);">
-                            <div class="h-full rounded-full bg-gradient-to-r from-amber-500 to-indigo-500 transition-all duration-500" style="width: ${pct}%;"></div>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        function renderAll() {
-            renderHud();
-            renderQuests();
-            renderLeaderboard();
-        }
-
-        // ---------------------------------------------------------
-        // 14. BOOTSTRAP APP
-        // ---------------------------------------------------------
-        initStarfield();
-        applyTheme('dark', false);
-        setLanguage('en');
-        switchTab('quests');
-        initAuth();
-    </script>
+  </header>
+  <main id="main">
+    <svg class="mark reveal" viewBox="0 0 200 168" aria-hidden="true">
+      <path class="draw" d="M18 150h164"/>
+      <path class="draw" d="M34 150V96h28c0-10-7-16-7-26 10 0 14-7 14-15 0-10 10-16 10-26h42c0 10 10 16 10 26 0 8 4 15 14 15 0 10-7 16-7 26h28v54"/>
+      <path class="draw" d="M86 150v-28a14 14 0 0 1 28 0v28"/>
+      <circle class="draw" cx="100" cy="62" r="8"/>
+      <circle class="dot" cx="100" cy="24" r="4.2"/>
+    </svg>
+    <p class="kicker reveal reveal-2" data-i18n="kicker">Helderberg · Cape Town</p>
+    <h1 class="reveal reveal-3" data-i18n="headline">Something new is taking shape in the south.</h1>
+    <p class="line reveal reveal-4" data-i18n="line">Dutch Cape is under construction.</p>
+    <p class="status reveal reveal-4"><span class="pulse" aria-hidden="true"></span><span data-i18n="status">Under construction</span></p>
+    <p class="contact reveal reveal-5">
+      <span data-i18n="contact">Write to us</span>
+      <a href="mailto:hello@dutchcape.co.za">hello@dutchcape.co.za</a>
+    </p>
+  </main>
+  <footer>dutchcape.co.za</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  var COPY={
+    en:{
+      skip:"Skip to content",
+      lang_label:"Language",
+      title:"Dutch Cape — Under construction",
+      description:"Dutch Cape is under construction. Something new is taking shape in the south. Write to hello@dutchcape.co.za.",
+      kicker:"Helderberg · Cape Town",
+      headline:"Something new is taking shape in the south.",
+      line:"Dutch Cape is under construction.",
+      status:"Under construction",
+      contact:"Write to us"
+    },
+    af:{
+      skip:"Gaan na inhoud",
+      lang_label:"Taal",
+      title:"Dutch Cape — In aanbou",
+      description:"Dutch Cape is in aanbou. Iets nuuts kry vorm in die suide. Skryf aan hello@dutchcape.co.za.",
+      kicker:"Helderberg · Kaapstad",
+      headline:"Iets nuuts kry vorm in die suide.",
+      line:"Dutch Cape is tans in aanbou.",
+      status:"In aanbou",
+      contact:"Skryf vir ons"
+    },
+    xh:{
+      skip:"Tsiba uye kumxholo",
+      lang_label:"Ulwimi",
+      title:"Dutch Cape — Iyakhiwa",
+      description:"IDutch Cape isakhiwa. Into entsha iyakhiwa emazantsi. Bhala ku-hello@dutchcape.co.za.",
+      kicker:"IHelderberg · eKapa",
+      headline:"Into entsha iyakhiwa emazantsi.",
+      line:"IDutch Cape isakhiwa.",
+      status:"Iyakhiwa",
+      contact:"Sibhalele"
+    },
+    zu:{
+      skip:"Yeqa uye kokuqukethwe",
+      lang_label:"Ulimi",
+      title:"Dutch Cape — Iyakhiwa",
+      description:"IDutch Cape isakhiwa. Into entsha yakhiwa eningizimu. Bhala ku-hello@dutchcape.co.za.",
+      kicker:"IHelderberg · eKapa",
+      headline:"Into entsha yakhiwa eningizimu.",
+      line:"IDutch Cape isakhiwa.",
+      status:"Iyakhiwa",
+      contact:"Sibhalele"
+    }
+  };
+  var buttons=document.querySelectorAll(".langs button");
+  var nodes=document.querySelectorAll("[data-i18n]");
+  var aria=document.querySelector("[data-i18n-aria]");
+  var desc=document.querySelector('meta[name="description"]');
+  var ogTitle=document.querySelector('meta[property="og:title"]');
+  var ogDesc=document.querySelector('meta[property="og:description"]');
+  var twTitle=document.querySelector('meta[name="twitter:title"]');
+  var twDesc=document.querySelector('meta[name="twitter:description"]');
+  function store(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+  function read(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function apply(lang){
+    if(!COPY[lang]) lang="en";
+    var t=COPY[lang];
+    document.documentElement.lang=lang;
+    document.title=t.title;
+    if(desc) desc.setAttribute("content",t.description);
+    if(ogTitle) ogTitle.setAttribute("content",t.title);
+    if(ogDesc) ogDesc.setAttribute("content",t.description);
+    if(twTitle) twTitle.setAttribute("content",t.title);
+    if(twDesc) twDesc.setAttribute("content",t.description);
+    for(var i=0;i<nodes.length;i++){
+      var key=nodes[i].getAttribute("data-i18n");
+      if(t[key]) nodes[i].textContent=t[key];
+    }
+    if(aria) aria.setAttribute("aria-label",t.lang_label);
+    for(var j=0;j<buttons.length;j++){
+      buttons[j].setAttribute("aria-pressed", buttons[j].getAttribute("data-lang")===lang ? "true" : "false");
+    }
+    store("dc-lang", lang);
+  }
+  for(var i=0;i<buttons.length;i++){
+    buttons[i].addEventListener("click", function(){ apply(this.getAttribute("data-lang")); });
+  }
+  var q=/[?&]lang=(en|af|xh|zu)\b/.exec(location.search);
+  apply(q ? q[1] : (read("dc-lang") || "en"));
+})();
+</script>
 </body>
 </html>
